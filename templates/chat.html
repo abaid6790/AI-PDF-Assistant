@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+    <title>AI PDF Assistant</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="logo">
+            <h2>AI PDF</h2>
+        </div>
+        <button class="new-chat-btn">
+            + New Chat
+        </button>
+        <button class="upload-btn">
+            Upload PDF
+        </button>
+        <div class="document-type">
+            <label for="document-type">                    Document Type
+            </label>
+            <select id="document-type">
+                <option value="qa">
+                    Q&A / Interview Questions                    </option>
+                <option value="book">
+                    Book / Notes
+                </option>
+                <option value="article">
+                    Research Paper                    </option>
+                <option value="other">
+                    Other
+                </option>
+            </select>
+        </div>
+        <input
+            type="file"
+            id="pdf-input"
+            accept=".pdf"
+            hidden>
+        <div class="chat-history">
+            <h3>Recent Chats</h3>
+            <div class="history-list">
+            </div>
+        </div>
+        <div class="theme-toggle">
+            <button id="themeBtn">
+                🌙
+            </button>
+        </div>
+    </aside>
+    <!-- Main Area -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="header">
+            <div>
+                <h1>AI PDF Assistant</h1>
+                <p id="pdf-name">
+                    No PDF Selected
+                </p>
+            </div>
+        </header>
+        <!-- Messages -->
+        <section id="chat-box"
+                 class="chat-box">
+        </section>
+        <!-- Input -->
+        <div class="input-area">
+            <textarea
+                id="question"
+                placeholder="Ask anything about your PDF..."
+                rows="1"></textarea>
+            <button id="send-btn">
+                Send
+            </button>
+        </div>
+    </main>
+</div>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
