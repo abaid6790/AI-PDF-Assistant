@@ -1,12 +1,13 @@
 from flask import Blueprint, request, jsonify
 from werkzeug.utils import secure_filename
 import os
-from services.rag import create_chunks
+
 from services.pdf import extract_pdf
-from config import UPLOAD_FOLDER, ALLOWED_EXTENSIONS
 from services.ollama import embed_chunks
 from services.vector_store import VectorStore
 from services.chunkers.chunk_manager import ChunkManager
+
+from config import UPLOAD_FOLDER, ALLOWED_EXTENSIONS
 upload_bp = Blueprint("upload", __name__)
 def allowed_file(filename):
     """

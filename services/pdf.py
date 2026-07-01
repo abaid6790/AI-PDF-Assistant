@@ -13,11 +13,16 @@ def extract_pdf(filepath):
     Extract text and metadata from the PDF.
     """
     document = fitz.open(filepath)
+    pages_text = []
     text = ""
-    for page in document:
+    for page_number, page in enumerate(document, start=1):
         page_text = page.get_text()
         if page_text:
             text += page_text + "\n"
+            pages_text.append({
+                "page": page_number,
+                "text": page_text
+            })
     metadata = {
         "title": document.metadata.get("title", ""),
         "author": document.metadata.get("author", ""),
@@ -28,6 +33,7 @@ def extract_pdf(filepath):
     size = round(os.path.getsize(filepath) / (1024 * 1024), 2)
     return {
         "text": text.strip(),
+        "pages_text": pages_text,
         "pages": pages,
         "size": size,
         "metadata": metadata

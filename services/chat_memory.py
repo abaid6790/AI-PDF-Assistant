@@ -1,30 +1,31 @@
 chat_history = []
 
-last_question = ""
+current_topic = ""
 
 
 def add_message(role, content):
-    global last_question
-
     chat_history.append({
         "role": role,
         "content": content
     })
-
-    if role == "user":
-        last_question = content
 
 
 def get_history(limit=6):
     return chat_history[-limit:]
 
 
-def get_last_question():
-    return last_question
-
-
 def clear_history():
-    global last_question
+    global current_topic
 
     chat_history.clear()
-    last_question = ""
+    current_topic = ""
+
+
+def set_topic(topic):
+    global current_topic
+
+    current_topic = topic
+
+
+def get_topic():
+    return current_topic

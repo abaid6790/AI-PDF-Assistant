@@ -10,7 +10,11 @@ class ChunkManager:
             "article": ArticleChunker(),
             "custom": CustomChunker()
         }
-    def create_chunks(self, text, document_type):
+    def create_chunks(self, pdf_data, document_type):
+        if isinstance(pdf_data, dict):
+            text = pdf_data["text"]
+        else:
+            text = pdf_data
         chunker = self.chunkers.get(
             document_type,
             self.chunkers["custom"]

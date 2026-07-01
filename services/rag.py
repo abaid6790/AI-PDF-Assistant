@@ -3,12 +3,13 @@ from collections import Counter
 from services.ollama import generate_embedding
 from services.vector_store import VectorStore
 from services.prompt import build_prompt
-from services.ollama import generate_response
 from services.providers.provider_manager import ProviderManager
 from services.pdf_context import get_pdf_context
 from services.intent import detect_intent
 from services.chat_memory import add_message
 from services.chat_memory import get_history
+from services.chat_memory import set_topic
+from services.chat_memory import get_topic
 class TextChunker:
     """
     Splits extracted PDF text into overlapping chunks.
@@ -61,16 +62,49 @@ def retrieve_chunks(pdf_name, question, top_k=5):
             top_k
         )
 def answer_question(pdf_name, question):
+    topic = get_topic()
+    lower = question.lower()
+    follow_up_words = {
+        "it",
+        "its",
+        "this",
+        "that",
+        "example",
+        "examples",
+        "detail",
+        "details",
+        "advantages",
+        "disadvantages",
+        "applications",
+        "uses",
+        "benefits",
+        "why",
+        "how",
+        "more",
+        "explain",
+        "elaborate",
+        "describe"
+    }
+    # Expand follow-up question using previous topic
+    words = re.findall(r"\w+", lower)
+    if any(word in words for word in follow_up_words):
+        if topic:
+            question = f"{topic} {question}"
+    # Save newly detected topic
+    new_topic = extract_topic(question)
+    if new_topic:
+        set_topic(new_topic)
+    print("\nExpanded Question:", question)
     chunks = retrieve_chunks(
     pdf_name,
     question,
-    top_k=10
+    top_k=15
     )
     chunks = rerank_chunks(
         chunks,
         question
     )
-    chunks = chunks[:3]
+    chunks = chunks[:5]
     pdf_answer = get_exact_pdf_answer(
         chunks,
         question
@@ -78,9 +112,12 @@ def answer_question(pdf_name, question):
     print("\nRetrieved Chunks:\n")
     for chunk in chunks:
         print("=" * 60)
-        print(f"Keyword Score: {chunk['keyword_score']}")
+        print(
+            f"Chunk {chunk['id']}"
+            f" | Page {chunk.get('page',1)}"
+            f" | Score {chunk['keyword_score']}"
+        )
         print(chunk["text"][:300])
-        print()
     intent = detect_intent(question)
     print(f"Intent : {intent}")
     context = build_context(chunks)
@@ -111,14 +148,39 @@ def answer_question(pdf_name, question):
 
     Instructions:
 
-    - Read ONLY the context.
-    - Ignore everything you already know.
-    - Answer ONLY the asked question.
-    - Do NOT answer other questions.
-    - If the answer is missing say:
-    "I couldn't find this information in the uploaded PDF."
-    - After answering, explain it in simple words in 2-3 sentences.
+    You are a PDF assistant.
 
+    Use ONLY the Context below.
+
+    Never answer from your own knowledge.
+
+    Never invent information.
+
+    Never mention concepts that are not inside the context.
+
+    If the answer does not exist inside the context reply exactly:
+
+    "I couldn't find this information in the uploaded PDF."
+
+    If examples are requested:
+
+    Only give examples found inside the context.
+
+    If advantages are requested:
+
+    Only list advantages found inside the context.
+
+    If applications are requested:
+
+    Only list applications found inside the context.
+
+    Answer clearly.
+
+    After answering,
+    rewrite the answer in simple English.
+
+    Do not introduce new concepts.
+    
     Answer:
     """
     elif intent == "summary":
@@ -219,11 +281,18 @@ def answer_question(pdf_name, question):
         add_message("user", question)
         add_message("assistant", ai_answer)
         if pdf_answer:
-            ai_answer = (
-                pdf_answer +
-                "\n\nIn simple words: " +
-                ai_answer
-            )
+            ai_answer = ai_answer.replace(
+                pdf_answer,
+                ""
+            ).strip()
+            if ai_answer:
+                ai_answer = (
+                    pdf_answer +
+                    "\n\nSimple Explanation:\n" +
+                    ai_answer
+                )
+            else:
+                ai_answer = pdf_answer
         return {
             "pdf_answer": pdf_answer,
             "ai_answer": ai_answer
@@ -262,10 +331,29 @@ def rerank_chunks(chunks, question):
     """
     Boost chunks that contain more question keywords.
     """
-    question_words = re.findall(
-        r"\w+",
-        question.lower()
-    )
+    STOP_WORDS = {
+        "what",
+        "is",
+        "are",
+        "the",
+        "a",
+        "an",
+        "of",
+        "to",
+        "for",
+        "in",
+        "on",
+        "and",
+        "about",
+        "tell",
+        "define",
+        "explain"
+    }
+    question_words = [
+        w
+        for w in re.findall(r"\w+", question.lower())
+        if w not in STOP_WORDS
+    ]
     question_counter = Counter(question_words)
     scored = []
     for chunk in chunks:
@@ -297,9 +385,11 @@ def get_exact_pdf_answer(chunks, question):
         pdf_question = match.group(1).lower().strip()
         pdf_answer = match.group(2).strip()
         if pdf_question == question:
-                return pdf_answer
-        if question in pdf_question:
-                return pdf_answer
+            return pdf_answer
+        if pdf_question.startswith(question):
+            return pdf_answer
+        if question.startswith(pdf_question):
+            return pdf_answer
     return None
 def build_history(history):
     if not history:
@@ -308,3 +398,21 @@ def build_history(history):
     for item in history:
         text += f"{item['role']} : {item['content']}\n"
     return text
+TOPIC_PATTERNS = [
+    r"what is (.+)",
+    r"what are (.+)",
+    r"define (.+)",
+    r"explain (.+)",
+    r"describe (.+)",
+    r"tell me about (.+)",
+    r"about (.+)"
+]
+def extract_topic(question):
+    q = question.strip()
+    for pattern in TOPIC_PATTERNS:
+        match = re.search(pattern, q, re.IGNORECASE)
+        if match:
+            topic = match.group(1)
+            topic = topic.replace("?", "")
+            return topic.strip()
+    return None

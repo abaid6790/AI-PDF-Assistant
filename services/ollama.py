@@ -82,6 +82,8 @@ def embed_chunks(chunks):
             "id": chunk["id"],
             "text": chunk["text"],
             "word_count": chunk["word_count"],
+            "page": chunk.get("page", 1),
+            "type": chunk.get("type", "custom"),
             "embedding": vector
         })
     print("\nEmbedding Completed.\n")

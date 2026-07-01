@@ -24,7 +24,9 @@ class VectorStore:
             self.metadata.append({
                 "id": chunk["id"],
                 "text": chunk["text"],
-                "word_count": chunk["word_count"]
+                "word_count": chunk["word_count"],
+                "page": chunk.get("page", 1),
+                "type": chunk.get("type", "custom")
             })
     def save(self, pdf_name):
         """
