@@ -1,0 +1,115 @@
+{% extends "layout.html" %}
+
+{% block title %}
+
+StudyMind AI
+
+{% endblock %}
+
+{% block content %}
+
+<div class="landing-page">
+
+    <div class="hero">
+
+        <h1>
+
+            🧠 StudyMind AI
+
+        </h1>
+
+        <p>
+
+            Your intelligent AI-powered PDF study assistant.
+
+        </p>
+
+        <p>
+
+            Upload textbooks, research papers, notes, assignments, or question banks and ask anything instantly.
+
+        </p>
+
+    </div>
+
+    <div class="upload-section">
+
+        <form
+
+            action="{{ url_for('upload.upload') }}"
+
+            method="POST"
+
+            enctype="multipart/form-data"
+
+        >
+
+            <input
+
+                type="file"
+
+                name="pdf"
+
+                accept=".pdf"
+
+                required
+
+            >
+
+            <button type="submit">
+
+                📂 Upload PDF
+
+            </button>
+
+        </form>
+
+    </div>
+
+    {% if chats %}
+
+    <div class="recent-section">
+
+        <h2>
+
+            Recent Chats
+
+        </h2>
+
+        <div class="recent-list">
+
+            {% for chat in chats %}
+
+            <a
+
+                class="recent-card"
+
+                href="{{ url_for('chat.chat', chat_id=chat.id) }}"
+
+            >
+
+                <h3>
+
+                    {{ chat.title }}
+
+                </h3>
+
+                <p>
+
+                    Continue conversation →
+
+                </p>
+
+            </a>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

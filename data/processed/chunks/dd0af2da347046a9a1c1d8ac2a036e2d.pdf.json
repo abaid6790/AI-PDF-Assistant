@@ -1,0 +1,42 @@
+[
+    {
+        "id": 0,
+        "page": 1,
+        "start_char": 0,
+        "end_char": 800,
+        "length": 800,
+        "text": "1.\nWhat is Deep Learning? — A subset of machine learning that uses neural\nnetworks with multiple layers.\n2.\nWhat is a neural network? — A computational model inspired by the human\nbrain for learning patterns.\n3.\nWhat is an artificial neuron? — The basic processing unit of a neural network.\n4.\nWhat is an input layer? — The first layer that receives input data.\n5.\nWhat is a hidden layer? — A layer that processes information between input and\noutput layers.\n6.\nWhat is an output layer? — The final layer that produces predictions.\n7.\nWhat is an activation function? — A function that determines whether a neuron\nshould be activated.\n8.\nWhat is ReLU? — An activation function that outputs the input if positive,\notherwise zero.\n9.\nWhat is Sigmoid? — An activation function that maps values between 0 "
+    },
+    {
+        "id": 1,
+        "page": 1,
+        "start_char": 650,
+        "end_char": 1450,
+        "length": 800,
+        "text": " — An activation function that outputs the input if positive,\notherwise zero.\n9.\nWhat is Sigmoid? — An activation function that maps values between 0 and 1.\n10. What is Softmax? — An activation function that converts outputs into probability\nvalues.\n11. What is forward propagation? — The process of passing input data through the\nnetwork to generate output.\n12. What is backpropagation? — The process of updating weights by propagating\nerrors backward.\n13. What is a loss function? — A function that measures prediction error.\n14. What is gradient descent? — An optimization algorithm that minimizes the loss\nfunction.\n15. What is an optimizer? — An algorithm used to update model parameters during\ntraining.\n16. What is a learning rate? — A value that controls the size of weight updates.\n17. What "
+    },
+    {
+        "id": 2,
+        "page": 1,
+        "start_char": 1300,
+        "end_char": 2100,
+        "length": 800,
+        "text": " algorithm used to update model parameters during\ntraining.\n16. What is a learning rate? — A value that controls the size of weight updates.\n17. What is an epoch? — One complete pass through the entire training dataset.\n18. What is a batch? — A subset of training data processed in one iteration.\n19. What is batch size? — The number of samples processed in one batch.\n20. What is overfitting? — When a model performs well on training data but poorly\non new data.\n21. What is dropout? — A regularization technique that randomly disables neurons\nduring training.\n22. What is CNN? — A Convolutional Neural Network designed mainly for image\nprocessing tasks.\n23. What is RNN? — A Recurrent Neural Network designed for sequential data.\n24. What is LSTM? — A type of RNN that can learn long-term dependenc"
+    },
+    {
+        "id": 3,
+        "page": 1,
+        "start_char": 1950,
+        "end_char": 2606,
+        "length": 656,
+        "text": "asks.\n23. What is RNN? — A Recurrent Neural Network designed for sequential data.\n24. What is LSTM? — A type of RNN that can learn long-term dependencies.\n25. What is GRU? — A simplified version of LSTM for sequence modeling.\n26. What is transfer learning? — Reusing a pre-trained model for a new task.\n27. What is fine-tuning? — Adjusting a pre-trained model on a specific dataset.\n28. What is data augmentation? — Creating new training samples by modifying\nexisting data.\n29. What is a pretrained model? — A model already trained on a large dataset for\nreuse.\n30. What is inference? — The process of using a trained model to make predictions\non new data."
+    },
+    {
+        "id": 4,
+        "page": 1,
+        "start_char": 2600,
+        "end_char": 2606,
+        "length": 6,
+        "text": " data."
+    }
+]

@@ -1,0 +1,55 @@
+1.
+What is Deep Learning? — A subset of machine learning that uses neural
+networks with multiple layers.
+2.
+What is a neural network? — A computational model inspired by the human
+brain for learning patterns.
+3.
+What is an artificial neuron? — The basic processing unit of a neural network.
+4.
+What is an input layer? — The first layer that receives input data.
+5.
+What is a hidden layer? — A layer that processes information between input and
+output layers.
+6.
+What is an output layer? — The final layer that produces predictions.
+7.
+What is an activation function? — A function that determines whether a neuron
+should be activated.
+8.
+What is ReLU? — An activation function that outputs the input if positive,
+otherwise zero.
+9.
+What is Sigmoid? — An activation function that maps values between 0 and 1.
+10. What is Softmax? — An activation function that converts outputs into probability
+values.
+11. What is forward propagation? — The process of passing input data through the
+network to generate output.
+12. What is backpropagation? — The process of updating weights by propagating
+errors backward.
+13. What is a loss function? — A function that measures prediction error.
+14. What is gradient descent? — An optimization algorithm that minimizes the loss
+function.
+15. What is an optimizer? — An algorithm used to update model parameters during
+training.
+16. What is a learning rate? — A value that controls the size of weight updates.
+17. What is an epoch? — One complete pass through the entire training dataset.
+18. What is a batch? — A subset of training data processed in one iteration.
+19. What is batch size? — The number of samples processed in one batch.
+20. What is overfitting? — When a model performs well on training data but poorly
+on new data.
+21. What is dropout? — A regularization technique that randomly disables neurons
+during training.
+22. What is CNN? — A Convolutional Neural Network designed mainly for image
+processing tasks.
+23. What is RNN? — A Recurrent Neural Network designed for sequential data.
+24. What is LSTM? — A type of RNN that can learn long-term dependencies.
+25. What is GRU? — A simplified version of LSTM for sequence modeling.
+26. What is transfer learning? — Reusing a pre-trained model for a new task.
+27. What is fine-tuning? — Adjusting a pre-trained model on a specific dataset.
+28. What is data augmentation? — Creating new training samples by modifying
+existing data.
+29. What is a pretrained model? — A model already trained on a large dataset for
+reuse.
+30. What is inference? — The process of using a trained model to make predictions
+on new data.

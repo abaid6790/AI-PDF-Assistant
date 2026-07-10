@@ -1,80 +1,71 @@
-# AI PDF Assistant
+🧠 StudyMind AI
 
-A ChatGPT-like PDF Assistant built with Flask and Ollama.
+StudyMind AI is an intelligent PDF-based learning assistant powered by Retrieval-Augmented Generation (RAG) and Google's Gemini AI.
+
+Upload textbooks, lecture notes, research papers, question banks, or programming notes, then ask natural language questions and receive accurate, context-aware answers.
+
+---
 
 ## Features
 
-- Upload PDF
-- Chat with PDF
-- Exact PDF Answers
-- AI Explanation
-- Semantic Search
-- Local RAG
-- Multiple Chunking Strategies
-- Light/Dark Theme
-- Responsive UI
+- 📄 PDF Upload
+- 🔍 Semantic Search
+- 🤖 Gemini 2.5 Flash Integration
+- 🧠 RAG Pipeline
+- 💬 Chat Interface
+- 📚 Source Page References
+- 📊 Confidence Score
+- 📝 Markdown Responses
+- 💻 Syntax Highlighted Code
+- 📋 One-click Copy Code
+- 📖 Intelligent Document Type Detection
+- 🔄 Conversation Memory
+
+---
+
+## Supported Documents
+
+- Textbooks
+- Lecture Notes
+- Research Papers
+- Programming Notes
+- Question Banks
+- Assignments
 
 ---
 
 ## Tech Stack
 
+### Backend
+
 - Python
 - Flask
-- Ollama
+- SQLAlchemy
 - FAISS
-- PyMuPDF
+
+### AI
+
+- Google Gemini 2.5 Flash
+- RAG Pipeline
+- Embeddings
+
+### Frontend
+
 - HTML
 - CSS
 - JavaScript
+- Marked.js
+- Highlight.js
 
 ---
 
 ## Installation
 
-Clone the project
-
-```bash
-git clone <repository_url>
-```
-
-Create virtual environment
-
-```bash
-python -m venv venv
-```
-
-Activate
-
-Windows
-
-```bash
-venv\Scripts\activate
-```
-
-Install packages
-
 ```bash
 pip install -r requirements.txt
 ```
 
-Install Ollama
-
-https://ollama.com/download
-
-Pull models
-
-```bash
-ollama pull llama3.2:1b
-ollama pull nomic-embed-text
-```
-
-Start Ollama
-
-```bash
-ollama serve
-```
-
-Run project
+Run
 
 ```bash
 python app.py
@@ -88,46 +79,22 @@ http://127.0.0.1:5000
 
 ---
 
-## Project Structure
+## Future Features
 
-```
-pdf/
-│
-├── app.py
-├── config.py
-├── routes/
-├── services/
-├── static/
-├── templates/
-├── uploads/
-├── vectors/
-├── requirements.txt
-└── README.md
-```
-
----
-
-## Current Features
-
-- PDF Upload
-- PDF Extraction
-- Chunking
-- Embeddings
-- Vector Search
-- Exact PDF Answers
-- AI Explanation
-- Intent Detection
-
----
-
-## Planned Features
-
-- Gemini Support
-- Multiple PDFs
-- Chat History
-- PDF Summary
-- Quiz Generator
-- Flashcards
-- Notes Generator
-- Citation Support
+- OCR Support
+- Image Question Answering
+- PDF Summarization
+- Quiz Generation
+- Flashcard Generation
+- Multi-PDF Chat
 - Voice Assistant
+- AI Notes
+- Export Chat
+- Dark Mode
+- User Authentication
+- simple CHat bot 
+- More...
+
+---
+
+Developed by **Abaid-ur-Rehman**

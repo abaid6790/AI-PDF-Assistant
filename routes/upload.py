@@ -1,67 +1,66 @@
-from flask import Blueprint, request, jsonify
-from werkzeug.utils import secure_filename
 import os
 
-from services.pdf import extract_pdf
-from services.ollama import embed_chunks
-from services.vector_store import VectorStore
-from services.chunkers.chunk_manager import ChunkManager
+from flask import (
+    Blueprint,
+    request,
+    redirect,
+    url_for,
+    flash,
+    current_app
+)
+from services.pdf_processor import PDFProcessor
+from database.crud import (
+    create_pdf,
+    create_chat_for_pdf
+)
 
-from config import UPLOAD_FOLDER, ALLOWED_EXTENSIONS
-upload_bp = Blueprint("upload", __name__)
-def allowed_file(filename):
-    """
-    Check whether uploaded file is a PDF.
-    """
-    return (
-        "." in filename
-        and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
-    )
-@upload_bp.route("/upload", methods=["POST"])
-def upload_pdf():
+from services.pdf_service import PDFService
+
+upload_bp = Blueprint(
+    "upload",
+    __name__
+)
+
+
+@upload_bp.route(
+    "/upload",
+    methods=["POST"]
+)
+def upload():
+
     if "pdf" not in request.files:
-        return jsonify({
-            "success": False,
-            "message": "No file selected."
-        }), 400
+        flash("No file selected.")
+        return redirect(url_for("home.home"))
+
     file = request.files["pdf"]
-    document_type = request.form.get(
-    "document_type",
-    "other")
+
     if file.filename == "":
-        return jsonify({
-            "success": False,
-            "message": "Please select a PDF."
-        }), 400
-    if not allowed_file(file.filename):
-        return jsonify({
-            "success": False,
-            "message": "Only PDF files are allowed."
-        }), 400
-    os.makedirs(UPLOAD_FOLDER, exist_ok=True)
-    filename = secure_filename(file.filename)
-    filepath = os.path.join(UPLOAD_FOLDER, filename)
-    file.save(filepath)
-    # Extract PDF
-    pdf_data = extract_pdf(filepath)
-    manager = ChunkManager()
-    chunks = manager.create_chunks(
-        pdf_data["text"],
-        document_type
+        flash("Please choose a PDF.")
+        return redirect(url_for("home.home"))
+
+    if not PDFService.allowed_file(
+        file.filename,
+        current_app.config["ALLOWED_EXTENSIONS"]
+    ):
+        flash("Only PDF files are allowed.")
+        return redirect(url_for("home.home"))
+
+    filename, filepath = PDFService.save_pdf(
+        file,
+        current_app.config["UPLOAD_FOLDER"]
     )
-    embedded_chunks = embed_chunks(chunks)
-    store = VectorStore()
-    store.build(embedded_chunks)
-    store.save(filename)
-    return jsonify({
-    "success": True,
-    "message": "PDF processed successfully.",
-    "filename": filename,
-    "pages": pdf_data["pages"],
-    "size": pdf_data["size"],
-    "characters": len(pdf_data["text"]),
-    "chunks": len(chunks),
-    "embeddings": len(embedded_chunks),
-    "document_type": document_type,
-    "vector_store": True
-})
+
+    pdf = create_pdf(
+        filename=filename,
+        original_name=file.filename,
+        file_size=os.path.getsize(filepath)
+    )
+
+    chat = create_chat_for_pdf(pdf)
+    PDFProcessor.process(pdf)
+    return redirect(
+        url_for(
+            "chat.chat",
+            chat_id=chat.id
+        )
+    )

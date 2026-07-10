@@ -1,0 +1,27 @@
+# Virtual Environment
+venv/
+
+# Environment
+.env
+
+# Python
+__pycache__/
+*.pyc
+
+# Database
+instance/
+
+# Uploads
+uploads/pdfs/*
+uploads/temp/*
+
+# Logs
+logs/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,56 @@
+1.
+What is Machine Learning? — A field of AI that enables computers to learn from
+data without explicit programming.
+2.
+What is supervised learning? — It learns from labeled data to make predictions.
+3.
+What is unsupervised learning? — It finds hidden patterns in unlabeled data.
+4.
+What is reinforcement learning? — It learns by interacting with an environment
+using rewards and penalties.
+5.
+What is a dataset? — A collection of data used to train and test models.
+6.
+What is a feature? — An input variable used for prediction.
+7.
+What is a label? — The target value the model aims to predict.
+8.
+What is training data? — Data used to teach a machine learning model.
+9.
+What is testing data? — Data used to evaluate a trained model.
+10. What is overfitting? — When a model memorizes training data and performs
+poorly on new data.
+11. What is underfitting? — When a model fails to learn patterns from the training
+data.
+12. What is accuracy? — The percentage of correct predictions made by a model.
+13. What is precision? — The proportion of positive predictions that are actually
+correct.
+14. What is recall? — The proportion of actual positives correctly identified by the
+model.
+15. What is the F1-score? — The harmonic mean of precision and recall.
+16. What is a confusion matrix? — A table showing the performance of a
+classification model.
+17. What is regression? — A machine learning task that predicts continuous values.
+18. What is classification? — A machine learning task that predicts discrete
+categories.
+19. What is clustering? — Grouping similar data points without labels.
+20. What is cross-validation? — A technique to evaluate model performance using
+multiple data splits.
+21. What is feature engineering? — The process of creating or improving input
+features.
+22. What is normalization? — Scaling data to a common range for better model
+performance.
+23. What is standardization? — Transforming data to have zero mean and unit
+variance.
+24. What is a decision tree? — A model that makes predictions using tree-like
+decision rules.
+25. What is Random Forest? — An ensemble of decision trees that improves
+prediction accuracy.
+26. What is Support Vector Machine (SVM)? — A model that separates classes using
+an optimal decision boundary.
+27. What is K-Nearest Neighbors (KNN)? — A model that classifies data based on
+the nearest neighbors.
+28. What is Naive Bayes? — A probabilistic classifier based on Bayes' theorem with
+feature independence.
+29. What is deep learning? — A subset of machine learning that uses multi-layer
+neural networks.

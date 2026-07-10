@@ -1,85 +1,332 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-    <title>AI PDF Assistant</title>
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
-</head>
-<body>
+{% extends "layout.html" %}
+
+{% block content %}
+
 <div class="app">
+
+    <!-- ========================= -->
     <!-- Sidebar -->
+    <!-- ========================= -->
+
     <aside class="sidebar">
+
         <div class="logo">
-            <h2>AI PDF</h2>
+
+            <h2>🧠 StudyMind AI</h2>
+
         </div>
-        <button class="new-chat-btn">
-            + New Chat
-        </button>
-        <button class="upload-btn">
-            Upload PDF
-        </button>
-        <div class="document-type">
-            <label for="document-type">                    Document Type
-            </label>
-            <select id="document-type">
-                <option value="qa">
-                    Q&A / Interview Questions                    </option>
-                <option value="book">
-                    Book / Notes
-                </option>
-                <option value="article">
-                    Research Paper                    </option>
-                <option value="other">
-                    Other
-                </option>
-            </select>
-        </div>
-        <input
-            type="file"
-            id="pdf-input"
-            accept=".pdf"
-            hidden>
-        <div class="chat-history">
-            <h3>Recent Chats</h3>
-            <div class="history-list">
-            </div>
-        </div>
-        <div class="theme-toggle">
-            <button id="themeBtn">
-                🌙
+
+        <div class="sidebar-actions">
+
+            <button id="new-chat-btn">
+                ➕ New Chat
             </button>
+
+            <button id="upload-btn">
+                📂 Upload PDF
+            </button>
+
         </div>
+
+        <div class="search-box">
+
+            <input
+                type="text"
+                id="chat-search"
+                placeholder="Search chats..."
+            >
+
+        </div>
+
+        <div class="recent-title">
+
+            Recent Chats
+
+        </div>
+
+        <div class="recent-chats">
+
+            {% for item in chats %}
+
+            <div class="chat-item">
+
+                <a href="{{ url_for('chat.chat', chat_id=item.id) }}">
+
+                    {{ item.title }}
+
+                </a>
+
+                <div class="chat-menu">
+
+                    <button
+                        class="rename-chat"
+                        data-id="{{ item.id }}"
+                    >
+                        ✏
+                    </button>
+
+                    <button
+                        class="delete-chat"
+                        data-id="{{ item.id }}"
+                    >
+                        🗑
+                    </button>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
     </aside>
-    <!-- Main Area -->
-    <main class="main-content">
+
+    <!-- ========================= -->
+    <!-- Main Chat -->
+    <!-- ========================= -->
+
+    <main class="chat-area">
+
         <!-- Header -->
-        <header class="header">
+
+        <header class="chat-header">
+
             <div>
-                <h1>AI PDF Assistant</h1>
-                <p id="pdf-name">
-                    No PDF Selected
-                </p>
+
+                <h2>{{ chat.title }}</h2>
+
+                <span>
+
+                    Ask questions about your uploaded PDF
+
+                </span>
+
             </div>
+
+            <div class="header-actions">
+
+                <button id="theme-toggle">
+
+                    🌙
+
+                </button>
+
+            </div>
+
         </header>
+
         <!-- Messages -->
-        <section id="chat-box"
-                 class="chat-box">
-        </section>
-        <!-- Input -->
-        <div class="input-area">
-            <textarea
-                id="question"
-                placeholder="Ask anything about your PDF..."
-                rows="1"></textarea>
-            <button id="send-btn">
-                Send
-            </button>
+
+        <div
+            class="chat-box"
+            id="chat-box"
+        >
+
+            {% if messages %}
+
+                {% for message in messages %}
+
+                    {% if message.role=="user" %}
+
+                        <div class="message user-message">
+
+                            <div class="message-header">
+
+                                <strong>You</strong>
+
+                                <span>
+
+                                    {{ message.created_at.strftime("%I:%M %p") }}
+
+                                </span>
+
+                            </div>
+
+                            <div class="message-content">
+
+                                {{ message.content }}
+
+                            </div>
+
+                            <div class="message-actions">
+
+                                <button
+                                    class="edit-message"
+                                >
+                                    ✏ Edit
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    {% else %}
+
+                        <div class="message bot-message">
+
+                            <div class="pdf-card">
+
+                                <div class="card-header">
+
+                                    📄 Answer from Uploaded PDF
+
+                                </div>
+
+                                <div class="card-content">
+
+                                    {{ message.content|safe }}
+
+                                </div>
+
+                                <div class="card-footer">
+
+                                    <span class="confidence">
+
+                                        🎯 Confidence
+
+                                    </span>
+
+                                    <span class="pages">
+
+                                        📑 Source Pages
+
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+                            <div class="ai-card">
+
+                                <div class="card-header">
+
+                                    🤖 AI Explanation
+
+                                </div>
+
+                                <div class="card-content">
+
+                                </div>
+
+                            </div>
+
+                            <div class="message-actions">
+
+                                <button class="copy-btn">
+
+                                    📋 Copy
+
+                                </button>
+
+                                <button class="regenerate-btn">
+
+                                    🔄 Regenerate
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    {% endif %}
+
+                {% endfor %}
+
+            {% else %}
+
+                <div class="welcome-screen">
+
+                    <h1>
+
+                        👋 Welcome to StudyMind AI
+
+                    </h1>
+
+                    <p>
+
+                        Ask anything about your uploaded PDF.
+
+                    </p>
+
+                    <div class="examples">
+
+                        <div>
+
+                            📚 Summarize Chapter 1
+
+                        </div>
+
+                        <div>
+
+                            🧠 Explain Machine Learning
+
+                        </div>
+
+                        <div>
+
+                            ❓ Generate Quiz Questions
+
+                        </div>
+
+                        <div>
+
+                            📄 Explain this topic simply
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% endif %}
+
         </div>
+
+        <!-- Typing -->
+
+        <div
+            id="typing-indicator"
+            style="display:none;"
+        >
+
+            🤖 StudyMind AI is thinking...
+
+        </div>
+
+        <!-- Input -->
+
+        <div class="chat-input">
+
+            <textarea
+
+                id="question"
+
+                rows="1"
+
+                placeholder="Ask anything about your PDF..."
+
+            ></textarea>
+
+            <button id="send-btn">
+
+                ➜
+
+            </button>
+
+        </div>
+
     </main>
+
 </div>
-<script src="{{ url_for('static', filename='js/app.js') }}"></script>
-</body>
-</html>
+
+<script>
+
+const CHAT_ID={{ chat.id }};
+
+</script>
+
+<script src="{{ url_for('static',filename='js/app.js') }}"></script>
+<script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+
+{% endblock %}
