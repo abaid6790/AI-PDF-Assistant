@@ -36,6 +36,7 @@ class User(UserMixin, db.Model):
     bookmarks = db.relationship("Bookmark", backref="owner", lazy="dynamic", cascade="all, delete-orphan")
     settings = db.relationship("UserSettings", backref="owner", uselist=False, cascade="all, delete-orphan")
     study_sessions = db.relationship("StudySession", backref="owner", lazy="dynamic", cascade="all, delete-orphan")
+    assistant_messages = db.relationship("AssistantMessage", backref="owner", lazy="dynamic", cascade="all, delete-orphan")
 
     # --- Password helpers ---
     def set_password(self, raw_password: str) -> None:

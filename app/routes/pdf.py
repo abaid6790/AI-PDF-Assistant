@@ -1,14 +1,14 @@
 """PDF upload, management, and processing routes."""
 from flask import (
     Blueprint, render_template, request, redirect, url_for, flash,
-    current_app, send_file, jsonify, abort
+    current_app, send_file, jsonify
 )
 from flask_login import login_required, current_user
 
 from app import db, limiter
-from app.models.pdf import PDF, ProcessingStatus
+from app.models.pdf import PDF
 from app.services import pdf_service
-from app.services.gemini_service import get_gemini_service
+from app.services.ai_providers import get_embedding_provider
 from app.services.vectorstore_service import VectorStoreService
 from app.utils.validators import allowed_file
 from app.utils.decorators import owns_pdf
@@ -86,7 +86,7 @@ def upload():
     try:
         pdf_service.process_pdf_pipeline(
             pdf,
-            gemini=get_gemini_service(),
+            embedding_provider=get_embedding_provider(),
             vectorstore=_vectorstore(),
             chunk_size=settings.chunk_size if settings else current_app.config["DEFAULT_CHUNK_SIZE"],
             chunk_overlap=settings.chunk_overlap if settings else current_app.config["DEFAULT_CHUNK_OVERLAP"],
@@ -115,7 +115,7 @@ def reprocess(pdf_id, pdf):
     try:
         pdf_service.process_pdf_pipeline(
             pdf,
-            gemini=get_gemini_service(),
+            embedding_provider=get_embedding_provider(),
             vectorstore=_vectorstore(),
             chunk_size=settings.chunk_size if settings else current_app.config["DEFAULT_CHUNK_SIZE"],
             chunk_overlap=settings.chunk_overlap if settings else current_app.config["DEFAULT_CHUNK_OVERLAP"],

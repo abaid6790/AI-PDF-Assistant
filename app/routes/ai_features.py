@@ -3,11 +3,10 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash,
 from flask_login import login_required, current_user
 
 from app import db
-from app.models.pdf import PDF
 from app.models.flashcard import FlashcardSet, Flashcard
 from app.models.quiz import Quiz, QuizQuestion
 from app.services import ai_generation_service as ai_gen
-from app.services.gemini_service import get_gemini_service
+from app.services.ai_providers import get_ai_provider
 from app.utils.decorators import json_errors, owns_pdf
 
 ai_bp = Blueprint("ai", __name__, url_prefix="/ai")
@@ -18,7 +17,7 @@ ai_bp = Blueprint("ai", __name__, url_prefix="/ai")
 @owns_pdf
 def summary(pdf_id, pdf):
     style = request.args.get("style", "detailed")
-    text = ai_gen.generate_summary(pdf_id, get_gemini_service(), style=style)
+    text = ai_gen.generate_summary(pdf_id, get_ai_provider(), style=style)
     current_user.register_activity()
     db.session.commit()
     return render_template("pdf/summary.html", pdf=pdf, summary_text=text, style=style)
@@ -32,7 +31,7 @@ def flashcards(pdf_id, pdf):
 
     if request.method == "POST":
         count = request.form.get("count", 12, type=int)
-        cards_data = ai_gen.generate_flashcards(pdf_id, get_gemini_service(), count=count)
+        cards_data = ai_gen.generate_flashcards(pdf_id, get_ai_provider(), count=count)
         if not cards_data:
             flash("Could not generate flashcards. Please try again.", "error")
             return redirect(url_for("ai.flashcards", pdf_id=pdf_id))
@@ -76,7 +75,7 @@ def quiz(pdf_id, pdf):
         count = request.form.get("count", 10, type=int)
         difficulty = request.form.get("difficulty", "medium")
 
-        questions_data = ai_gen.generate_quiz(pdf_id, get_gemini_service(), quiz_type=quiz_type,
+        questions_data = ai_gen.generate_quiz(pdf_id, get_ai_provider(), quiz_type=quiz_type,
                                                count=count, difficulty=difficulty)
         if not questions_data:
             flash("Could not generate a quiz. Please try again.", "error")
@@ -146,7 +145,7 @@ def grade_quiz(quiz_id):
 @login_required
 @owns_pdf
 def study_notes(pdf_id, pdf):
-    notes = ai_gen.generate_study_notes(pdf_id, get_gemini_service())
+    notes = ai_gen.generate_study_notes(pdf_id, get_ai_provider())
     current_user.register_activity()
     db.session.commit()
     return render_template("pdf/study_notes.html", pdf=pdf, notes=notes)
@@ -156,7 +155,7 @@ def study_notes(pdf_id, pdf):
 @login_required
 @owns_pdf
 def mind_map(pdf_id, pdf):
-    tree = ai_gen.generate_mind_map_outline(pdf_id, get_gemini_service())
+    tree = ai_gen.generate_mind_map_outline(pdf_id, get_ai_provider())
     return render_template("pdf/mindmap.html", pdf=pdf, tree=tree)
 
 
@@ -169,7 +168,7 @@ def eli10(pdf_id, pdf):
     if request.method == "POST":
         topic = request.form.get("topic", "").strip()
         if topic:
-            explanation = ai_gen.explain_like_im_10(pdf_id, get_gemini_service(), topic)
+            explanation = ai_gen.explain_like_im_10(pdf_id, get_ai_provider(), topic)
     return render_template("pdf/eli10.html", pdf=pdf, explanation=explanation, topic=topic)
 
 
@@ -177,7 +176,7 @@ def eli10(pdf_id, pdf):
 @login_required
 @owns_pdf
 def important_questions(pdf_id, pdf):
-    content = ai_gen.generate_important_questions(pdf_id, get_gemini_service())
+    content = ai_gen.generate_important_questions(pdf_id, get_ai_provider())
     return render_template("pdf/generated_text.html", pdf=pdf, title="Important Questions", content=content)
 
 
@@ -185,7 +184,7 @@ def important_questions(pdf_id, pdf):
 @login_required
 @owns_pdf
 def interview_questions(pdf_id, pdf):
-    content = ai_gen.generate_interview_questions(pdf_id, get_gemini_service())
+    content = ai_gen.generate_interview_questions(pdf_id, get_ai_provider())
     return render_template("pdf/generated_text.html", pdf=pdf, title="Interview Questions", content=content)
 
 
@@ -193,7 +192,7 @@ def interview_questions(pdf_id, pdf):
 @login_required
 @owns_pdf
 def learning_objectives(pdf_id, pdf):
-    content = ai_gen.generate_learning_objectives(pdf_id, get_gemini_service())
+    content = ai_gen.generate_learning_objectives(pdf_id, get_ai_provider())
     return render_template("pdf/generated_text.html", pdf=pdf, title="Learning Objectives", content=content)
 
 
@@ -202,7 +201,7 @@ def learning_objectives(pdf_id, pdf):
 @owns_pdf
 @json_errors
 def difficulty_analysis(pdf_id, pdf):
-    data = ai_gen.analyze_difficulty(pdf_id, get_gemini_service())
+    data = ai_gen.analyze_difficulty(pdf_id, get_ai_provider())
     return jsonify({"success": True, "data": data})
 
 
@@ -211,7 +210,7 @@ def difficulty_analysis(pdf_id, pdf):
 @owns_pdf
 @json_errors
 def topics_keywords(pdf_id, pdf):
-    data = ai_gen.extract_topics_and_keywords(pdf_id, get_gemini_service())
+    data = ai_gen.extract_topics_and_keywords(pdf_id, get_ai_provider())
     pdf.topics = ", ".join(data.get("topics", []))
     pdf.keywords = ", ".join(data.get("keywords", []))
     db.session.commit()

@@ -76,8 +76,25 @@
     </header>
     <main class="content">
       {% include "partials/flash_messages.html" %}
+      {% if not current_user.is_email_verified %}
+      <div class="card mb-24" style="border-color:var(--warning); display:flex; align-items:center; gap:12px; padding:14px 18px;">
+        <span style="font-size:18px;">📧</span>
+        <div style="flex:1;">
+          <strong>Your email isn't verified yet.</strong>
+          <span class="text-sm text-muted">Verify it to make sure you can recover your account if you forget your password.</span>
+        </div>
+        <form action="{{ url_for('auth.resend_verification') }}" method="POST">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-secondary btn-sm">Resend verification email</button>
+        </form>
+      </div>
+      {% endif %}
       {% block content %}{% endblock %}
     </main>
   </div>
 </div>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/assistant.css') }}">
+{% include "partials/assistant_widget.html" %}
+<script src="{{ url_for('static', filename='js/assistant.js') }}"></script>
 {% endblock %}

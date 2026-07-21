@@ -21,7 +21,7 @@ from app.models.pdf import PDF, ProcessingStatus
 from app.models.chunk import Chunk
 from app.services import pdf_processor
 from app.services.embedding_service import embed_chunks
-from app.services.gemini_service import GeminiService
+from app.services.ai_providers.base import BaseAIProvider
 from app.services.vectorstore_service import VectorStoreService
 from app.utils.helpers import slugify_filename
 
@@ -57,7 +57,7 @@ def create_pdf_record(user_id: int, title: str, original_filename: str,
 
 def process_pdf_pipeline(
     pdf: PDF,
-    gemini: GeminiService,
+    embedding_provider: BaseAIProvider,
     vectorstore: VectorStoreService,
     chunk_size: int = 800,
     chunk_overlap: int = 120,
@@ -76,7 +76,7 @@ def process_pdf_pipeline(
             raise pdf_processor.PDFProcessorError("Document produced no usable text chunks.")
 
         texts = [c.content for c in chunks]
-        vectors = embed_chunks(gemini, texts)
+        vectors = embed_chunks(embedding_provider, texts)
 
         index_path = vectorstore.build_index(pdf.id, vectors)
 

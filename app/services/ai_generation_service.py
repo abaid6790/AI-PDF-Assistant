@@ -11,7 +11,7 @@ import logging
 import re
 
 from app.models.chunk import Chunk
-from app.services.gemini_service import GeminiService
+from app.services.ai_providers.base import BaseAIProvider
 
 logger = logging.getLogger(__name__)
 
@@ -33,7 +33,7 @@ def _extract_json(raw: str):
 # ----------------------------------------------------------------------
 # Summaries
 # ----------------------------------------------------------------------
-def generate_summary(pdf_id: int, gemini: GeminiService, style: str = "detailed") -> str:
+def generate_summary(pdf_id: int, chat_provider: BaseAIProvider, style: str = "detailed") -> str:
     """style: 'short' | 'detailed' | 'bullet'"""
     text = _document_text(pdf_id)
     instructions = {
@@ -44,13 +44,13 @@ def generate_summary(pdf_id: int, gemini: GeminiService, style: str = "detailed"
     }.get(style, "Write a thorough summary.")
 
     prompt = f"Document:\n{text}\n\nTask: {instructions}\nRespond in Markdown."
-    return gemini.generate(prompt, system_instruction="You are a precise academic summarizer.", temperature=0.3)
+    return chat_provider.generate(prompt, system_instruction="You are a precise academic summarizer.", temperature=0.3)
 
 
 # ----------------------------------------------------------------------
 # Flashcards
 # ----------------------------------------------------------------------
-def generate_flashcards(pdf_id: int, gemini: GeminiService, count: int = 12) -> list[dict]:
+def generate_flashcards(pdf_id: int, chat_provider: BaseAIProvider, count: int = 12) -> list[dict]:
     text = _document_text(pdf_id)
     prompt = (
         f"Document:\n{text}\n\n"
@@ -59,7 +59,7 @@ def generate_flashcards(pdf_id: int, gemini: GeminiService, count: int = 12) -> 
         '[{"front": "question or term", "back": "answer or definition", "difficulty": "easy|medium|hard"}]. '
         "No markdown fences, no commentary."
     )
-    raw = gemini.generate(prompt, system_instruction="You output only valid JSON.", temperature=0.4)
+    raw = chat_provider.generate(prompt, system_instruction="You output only valid JSON.", temperature=0.4)
     try:
         return _extract_json(raw)
     except json.JSONDecodeError:
@@ -70,7 +70,7 @@ def generate_flashcards(pdf_id: int, gemini: GeminiService, count: int = 12) -> 
 # ----------------------------------------------------------------------
 # Quizzes
 # ----------------------------------------------------------------------
-def generate_quiz(pdf_id: int, gemini: GeminiService, quiz_type: str = "mcq",
+def generate_quiz(pdf_id: int, chat_provider: BaseAIProvider, quiz_type: str = "mcq",
                    count: int = 10, difficulty: str = "medium") -> list[dict]:
     text = _document_text(pdf_id)
 
@@ -89,7 +89,7 @@ def generate_quiz(pdf_id: int, gemini: GeminiService, quiz_type: str = "mcq",
         f"Create exactly {count} {difficulty}-difficulty quiz questions of type '{quiz_type}'. "
         f"Respond ONLY with a JSON array. Format per item: {instruction}. No markdown fences."
     )
-    raw = gemini.generate(prompt, system_instruction="You output only valid JSON.", temperature=0.4)
+    raw = chat_provider.generate(prompt, system_instruction="You output only valid JSON.", temperature=0.4)
     try:
         return _extract_json(raw)
     except json.JSONDecodeError:
@@ -100,23 +100,23 @@ def generate_quiz(pdf_id: int, gemini: GeminiService, quiz_type: str = "mcq",
 # ----------------------------------------------------------------------
 # Misc study tools
 # ----------------------------------------------------------------------
-def explain_like_im_10(pdf_id: int, gemini: GeminiService, topic: str) -> str:
+def explain_like_im_10(pdf_id: int, chat_provider: BaseAIProvider, topic: str) -> str:
     text = _document_text(pdf_id)
     prompt = f"Document:\n{text}\n\nExplain '{topic}' like I'm 10 years old, using a simple analogy."
-    return gemini.generate(prompt, system_instruction="You are a friendly, patient teacher.", temperature=0.6)
+    return chat_provider.generate(prompt, system_instruction="You are a friendly, patient teacher.", temperature=0.6)
 
 
-def generate_study_notes(pdf_id: int, gemini: GeminiService) -> str:
+def generate_study_notes(pdf_id: int, chat_provider: BaseAIProvider) -> str:
     text = _document_text(pdf_id)
     prompt = (
         f"Document:\n{text}\n\n"
         "Create structured revision notes in Markdown: headings per topic, key definitions in bold, "
         "and a short 'Key Takeaways' bullet list at the end."
     )
-    return gemini.generate(prompt, system_instruction="You create excellent exam revision notes.", temperature=0.3)
+    return chat_provider.generate(prompt, system_instruction="You create excellent exam revision notes.", temperature=0.3)
 
 
-def generate_mind_map_outline(pdf_id: int, gemini: GeminiService) -> dict:
+def generate_mind_map_outline(pdf_id: int, chat_provider: BaseAIProvider) -> dict:
     """Returns a nested JSON tree {title, children: [...]} suitable for rendering a mind map."""
     text = _document_text(pdf_id)
     prompt = (
@@ -125,54 +125,54 @@ def generate_mind_map_outline(pdf_id: int, gemini: GeminiService) -> dict:
         '[{"title": "Branch", "children": [{"title": "Leaf", "children": []}]}]}. '
         "Max depth 3, max 6 children per node. JSON only, no markdown fences."
     )
-    raw = gemini.generate(prompt, system_instruction="You output only valid JSON.", temperature=0.4)
+    raw = chat_provider.generate(prompt, system_instruction="You output only valid JSON.", temperature=0.4)
     try:
         return _extract_json(raw)
     except json.JSONDecodeError:
         return {"title": "Mind Map", "children": []}
 
 
-def generate_important_questions(pdf_id: int, gemini: GeminiService, count: int = 10) -> str:
+def generate_important_questions(pdf_id: int, chat_provider: BaseAIProvider, count: int = 10) -> str:
     text = _document_text(pdf_id)
     prompt = f"Document:\n{text}\n\nList the {count} most important exam-style questions a student should prepare, in Markdown, grouped by topic."
-    return gemini.generate(prompt, temperature=0.4)
+    return chat_provider.generate(prompt, temperature=0.4)
 
 
-def generate_interview_questions(pdf_id: int, gemini: GeminiService, count: int = 10) -> str:
+def generate_interview_questions(pdf_id: int, chat_provider: BaseAIProvider, count: int = 10) -> str:
     text = _document_text(pdf_id)
     prompt = f"Document:\n{text}\n\nGenerate {count} interview-style questions (with brief ideal answers) based on this material, in Markdown."
-    return gemini.generate(prompt, temperature=0.5)
+    return chat_provider.generate(prompt, temperature=0.5)
 
 
-def analyze_difficulty(pdf_id: int, gemini: GeminiService) -> dict:
+def analyze_difficulty(pdf_id: int, chat_provider: BaseAIProvider) -> dict:
     text = _document_text(pdf_id)
     prompt = (
         f"Document:\n{text}\n\n"
         'Assess this document. Respond ONLY with JSON: {"level": "beginner|intermediate|advanced", '
         '"reasoning": "short explanation", "estimated_study_minutes": number}'
     )
-    raw = gemini.generate(prompt, system_instruction="You output only valid JSON.", temperature=0.2)
+    raw = chat_provider.generate(prompt, system_instruction="You output only valid JSON.", temperature=0.2)
     try:
         return _extract_json(raw)
     except json.JSONDecodeError:
         return {"level": "unknown", "reasoning": "Could not analyze.", "estimated_study_minutes": 30}
 
 
-def extract_topics_and_keywords(pdf_id: int, gemini: GeminiService) -> dict:
+def extract_topics_and_keywords(pdf_id: int, chat_provider: BaseAIProvider) -> dict:
     text = _document_text(pdf_id)
     prompt = (
         f"Document:\n{text}\n\n"
         'Respond ONLY with JSON: {"topics": ["...", "..."], "keywords": ["...", "..."]}. '
         "Max 8 topics, max 15 keywords."
     )
-    raw = gemini.generate(prompt, system_instruction="You output only valid JSON.", temperature=0.2)
+    raw = chat_provider.generate(prompt, system_instruction="You output only valid JSON.", temperature=0.2)
     try:
         return _extract_json(raw)
     except json.JSONDecodeError:
         return {"topics": [], "keywords": []}
 
 
-def generate_learning_objectives(pdf_id: int, gemini: GeminiService) -> str:
+def generate_learning_objectives(pdf_id: int, chat_provider: BaseAIProvider) -> str:
     text = _document_text(pdf_id)
     prompt = f"Document:\n{text}\n\nWrite 5-8 clear learning objectives (starting with action verbs like 'Explain', 'Identify', 'Apply') a student should achieve after studying this, in Markdown bullet list."
-    return gemini.generate(prompt, temperature=0.3)
+    return chat_provider.generate(prompt, temperature=0.3)

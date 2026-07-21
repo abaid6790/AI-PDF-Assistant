@@ -7,7 +7,8 @@
   const root = document.querySelector("[data-chat-root]");
   if (!root) return;
 
-  const chatId = root.dataset.chatId;
+  let chatId = root.dataset.chatId || null;  // empty string in draft mode
+  const pdfId = root.dataset.pdfId;
   const messagesEl = document.querySelector("[data-chat-messages]");
   const form = document.querySelector("[data-chat-form]");
   const textarea = document.querySelector("[data-chat-input]");
@@ -100,13 +101,17 @@
 
   async function sendMessage(question) {
     messagesEl.appendChild(userMessageNode(question));
+    // In draft mode, the empty-state placeholder is still in the DOM - clear it now that a real message exists
+    document.querySelector(".empty-state")?.remove();
     const typingNode = typingIndicatorNode();
     messagesEl.appendChild(typingNode);
     scrollToBottom();
 
     sendBtn.disabled = true;
     try {
-      const res = await fetch(`/chat/${chatId}/message`, {
+      const isDraft = !chatId;
+      const url = isDraft ? `/chat/pdf/${pdfId}/message` : `/chat/${chatId}/message`;
+      const res = await fetch(url, {
         method: "POST",
         headers: StudyMind.getCsrfHeaders(),
         body: JSON.stringify({ question }),
@@ -118,6 +123,15 @@
         StudyMind.toast(data.error || "Something went wrong.", "error");
         return;
       }
+
+      if (isDraft && data.chat_url) {
+        // The conversation now exists for real - navigate to its permanent
+        // URL so the sidebar, pin/export/delete controls, and message
+        // history all reflect the persisted state.
+        window.location.href = data.chat_url;
+        return;
+      }
+
       messagesEl.appendChild(assistantMessageNode(data.message.id, data.message));
       if (data.chat_title && titleEl) titleEl.textContent = data.chat_title;
       scrollToBottom();
@@ -186,4 +200,65 @@
 
   document.querySelectorAll("[data-highlight-on-load]").forEach((el) => highlightAll(el));
   scrollToBottom();
+
+  // ---------------- Rename conversation ----------------
+  const renameBtn = document.querySelector("[data-rename-btn]");
+  renameBtn?.addEventListener("click", () => {
+    if (!chatId) return;
+    const currentTitle = titleEl.textContent.trim();
+    const input = document.createElement("input");
+    input.type = "text";
+    input.value = currentTitle;
+    input.maxLength = 255;
+    input.style.cssText = "font-size:14px; font-weight:700; padding:3px 8px; width:220px;";
+
+    titleEl.replaceWith(input);
+    renameBtn.style.display = "none";
+    input.focus();
+    input.select();
+
+    let settled = false;
+    async function commit() {
+      if (settled) return;
+      settled = true;
+      const newTitle = input.value.trim();
+      input.replaceWith(titleEl);
+      renameBtn.style.display = "";
+
+      if (!newTitle || newTitle === currentTitle) {
+        titleEl.textContent = currentTitle;
+        return;
+      }
+      titleEl.textContent = newTitle; // optimistic update
+
+      try {
+        const res = await fetch(`/chat/${chatId}/rename`, {
+          method: "POST",
+          headers: StudyMind.getCsrfHeaders(),
+          body: JSON.stringify({ title: newTitle }),
+        });
+        const data = await res.json();
+        if (!data.success) {
+          titleEl.textContent = currentTitle;
+          StudyMind.toast(data.error || "Could not rename conversation.", "error");
+          return;
+        }
+        titleEl.textContent = data.title;
+        // keep the sidebar list entry for this conversation in sync
+        const sidebarLabel = document.querySelector(
+          `[data-chat-list-item="${chatId}"] [data-chat-list-title]`
+        );
+        if (sidebarLabel) sidebarLabel.textContent = data.title;
+      } catch (err) {
+        titleEl.textContent = currentTitle;
+        StudyMind.toast("Network error while renaming.", "error");
+      }
+    }
+
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); commit(); }
+      if (e.key === "Escape") { e.preventDefault(); settled = true; input.replaceWith(titleEl); renameBtn.style.display = ""; }
+    });
+    input.addEventListener("blur", commit);
+  });
 })();

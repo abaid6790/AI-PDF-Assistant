@@ -13,9 +13,10 @@ from app.models.quiz import Quiz, QuizQuestion
 from app.models.bookmark import Bookmark
 from app.models.settings import UserSettings
 from app.models.study_session import StudySession
+from app.models.assistant_message import AssistantMessage
 
 __all__ = [
     "User", "PDF", "ProcessingStatus", "Chunk", "Chat", "Message",
     "FlashcardSet", "Flashcard", "Quiz", "QuizQuestion", "Bookmark",
-    "UserSettings", "StudySession",
+    "UserSettings", "StudySession", "AssistantMessage",
 ]

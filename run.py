@@ -30,6 +30,24 @@ def init_db():
         print("Database tables created.")
 
 
+@app.cli.command("prune-empty-chats")
+def prune_empty_chats():
+    """Deletes conversations with zero messages - cleans up any empty chats
+    created before the lazy-chat-creation fix (a 'New Conversation' used to
+    be written to the database immediately, even if the user never sent a
+    message; that's no longer the case for new chats, but old empty ones
+    from before the fix aren't removed automatically)."""
+    with app.app_context():
+        from app.models.chat import Chat
+
+        empty_chats = [c for c in Chat.query.all() if c.messages.count() == 0]
+        count = len(empty_chats)
+        for chat in empty_chats:
+            db.session.delete(chat)
+        db.session.commit()
+        print(f"Deleted {count} empty conversation(s).")
+
+
 if __name__ == "__main__":
     with app.app_context():
         db.create_all()

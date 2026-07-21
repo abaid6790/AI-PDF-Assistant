@@ -1,52 +1,60 @@
 {% extends "layout_app.html" %}
-{% block title %}{{ chat.title }} — StudyMind AI{% endblock %}
+{% block title %}{{ chat.title if chat else 'New Conversation' }} — StudyMind AI{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/chat.css') }}">{% endblock %}
 {% block content %}
-<div class="chat-shell" data-chat-root data-chat-id="{{ chat.id }}" style="margin:-28px;">
+<div class="chat-shell" data-chat-root
+     data-chat-id="{{ chat.id if chat else '' }}"
+     data-pdf-id="{{ pdf.id }}"
+     style="margin:-28px;">
   <aside class="chat-sidebar">
     <div class="flex-between mb-16">
       <strong style="font-size:13px; text-transform:uppercase; letter-spacing:.04em; color:var(--text-muted);">Conversations</strong>
-      <form action="{{ url_for('chat.new_chat', pdf_id=chat.pdf_id) }}" method="POST">
-  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <button type="submit" class="btn btn-ghost btn-icon" title="New chat">+</button>
-      </form>
+      <a href="{{ url_for('chat.new_chat', pdf_id=pdf.id) }}" class="btn btn-ghost btn-icon" title="New chat">+</a>
     </div>
     {% for c in other_chats %}
-    <a href="{{ url_for('chat.view', chat_id=c.id) }}" class="chat-list-item {{ 'active' if c.id == chat.id }}">
+    <a href="{{ url_for('chat.view', chat_id=c.id) }}" class="chat-list-item {{ 'active' if chat and c.id == chat.id }}" data-chat-list-item="{{ c.id }}">
       {% if c.is_pinned %}<span class="pin-dot">📌</span>{% endif %}
-      {{ c.title }}
+      <span data-chat-list-title>{{ c.title }}</span>
     </a>
     {% endfor %}
     <div class="divider"></div>
-    <a href="{{ url_for('pdf.detail', pdf_id=chat.pdf_id) }}" class="chat-list-item">← Back to {{ chat.pdf.title }}</a>
+    <a href="{{ url_for('pdf.detail', pdf_id=pdf.id) }}" class="chat-list-item">← Back to {{ pdf.title }}</a>
   </aside>
 
   <div class="chat-main">
     <div class="flex-between" style="padding:14px 24px; border-bottom:1px solid var(--border);">
-      <div>
-        <strong data-chat-title>{{ chat.title }}</strong>
-        <div class="text-sm text-muted">{{ chat.pdf.title }}</div>
+      <div style="min-width:0; flex:1;">
+        <div class="flex gap-8" style="align-items:center;">
+          <strong data-chat-title>{{ chat.title if chat else 'New Conversation' }}</strong>
+          {% if chat %}
+          <button type="button" class="btn btn-ghost btn-icon" data-rename-btn title="Rename conversation" style="width:24px; height:24px; padding:0;">✏️</button>
+          {% endif %}
+        </div>
+        <div class="text-sm text-muted">{{ pdf.title }}</div>
       </div>
+      {% if chat %}
       <div class="flex gap-8">
         <form action="{{ url_for('chat.toggle_pin', chat_id=chat.id) }}" method="POST" id="pin-form">
-  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button type="submit" class="btn btn-ghost btn-icon" title="Pin">{{ '📌' if chat.is_pinned else '📍' }}</button>
         </form>
         <a href="{{ url_for('chat.export_chat', chat_id=chat.id) }}" class="btn btn-ghost btn-icon" title="Export">⬇</a>
         <form action="{{ url_for('chat.delete_chat', chat_id=chat.id) }}" method="POST" data-confirm="Delete this conversation?">
-  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button type="submit" class="btn btn-ghost btn-icon" title="Delete">🗑</button>
         </form>
       </div>
+      {% endif %}
     </div>
 
     <div class="chat-messages" data-chat-messages>
-      {% if chat.messages.count() == 0 %}
+      {% if not chat or chat.messages.count() == 0 %}
         <div class="empty-state">
           <div style="font-size:34px;">💬</div>
-          <p>Ask anything about <strong>{{ chat.pdf.title }}</strong>. You'll get an answer grounded in the PDF, plus a simple AI explanation.</p>
+          <p>Ask anything about <strong>{{ pdf.title }}</strong>. You'll get an answer grounded in the PDF, plus a simple AI explanation.</p>
         </div>
       {% endif %}
+      {% if chat %}
       {% for m in chat.messages %}
         {% if m.role == 'user' %}
           <div class="message-row user">
@@ -90,6 +98,7 @@
           </div>
         {% endif %}
       {% endfor %}
+      {% endif %}
     </div>
 
     <div class="chat-input-bar">

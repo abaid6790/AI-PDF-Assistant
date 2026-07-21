@@ -15,7 +15,7 @@ import logging
 from dataclasses import dataclass, field
 
 from app.models.chunk import Chunk
-from app.services.gemini_service import GeminiService
+from app.services.ai_providers.base import BaseAIProvider
 from app.services.vectorstore_service import VectorStoreService
 
 logger = logging.getLogger(__name__)
@@ -59,9 +59,9 @@ class RAGResult:
     confidence: float = 0.0
 
 
-def retrieve_chunks(pdf_id: int, question: str, gemini: GeminiService,
+def retrieve_chunks(pdf_id: int, question: str, embedding_provider: BaseAIProvider,
                      vectorstore: VectorStoreService, top_k: int = 5) -> list[SourceRef]:
-    query_vector = gemini.embed_query(question)
+    query_vector = embedding_provider.embed_query(question)
     hits = vectorstore.search(pdf_id, query_vector, top_k=top_k)
 
     sources: list[SourceRef] = []
@@ -93,12 +93,13 @@ def _confidence_from_scores(sources: list[SourceRef]) -> float:
 def answer_question(
     pdf_id: int,
     question: str,
-    gemini: GeminiService,
+    chat_provider: BaseAIProvider,
+    embedding_provider: BaseAIProvider,
     vectorstore: VectorStoreService,
     top_k: int = 5,
     temperature: float = 0.4,
 ) -> RAGResult:
-    sources = retrieve_chunks(pdf_id, question, gemini, vectorstore, top_k=top_k)
+    sources = retrieve_chunks(pdf_id, question, embedding_provider, vectorstore, top_k=top_k)
 
     if not sources:
         pdf_answer = "I could not find this information in the uploaded PDF."
@@ -109,12 +110,12 @@ def answer_question(
             f"Question: {question}\n\n"
             "Answer the question using only the excerpts above."
         )
-        pdf_answer = gemini.generate(
+        pdf_answer = chat_provider.generate(
             prompt, system_instruction=PDF_ANSWER_SYSTEM_PROMPT, temperature=temperature
         )
 
     explanation_prompt = f"Question: {question}\n\nExplain this topic simply, as if teaching a beginner."
-    ai_explanation = gemini.generate(
+    ai_explanation = chat_provider.generate(
         explanation_prompt, system_instruction=AI_EXPLANATION_SYSTEM_PROMPT, temperature=temperature
     )
 
@@ -123,10 +124,10 @@ def answer_question(
     return RAGResult(pdf_answer=pdf_answer, ai_explanation=ai_explanation, sources=sources, confidence=confidence)
 
 
-def generate_chat_title(question: str, gemini: GeminiService) -> str:
+def generate_chat_title(question: str, chat_provider: BaseAIProvider) -> str:
     """Short (3-6 word) title for a new conversation, based on the first message."""
     try:
-        title = gemini.generate(
+        title = chat_provider.generate(
             f"Create a short 3-6 word title (no punctuation, no quotes) for a study chat that starts "
             f"with this question:\n\n{question}",
             temperature=0.3,

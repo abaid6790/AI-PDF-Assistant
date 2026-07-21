@@ -49,10 +49,7 @@
       <h3 style="margin-bottom:4px;">💬 Chat with this document</h3>
       <p class="text-sm" style="margin:0;">Ask questions and get dual answers: grounded in the PDF, plus a simple AI explanation.</p>
     </div>
-    <form action="{{ url_for('chat.new_chat', pdf_id=pdf.id) }}" method="POST">
-  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <button type="submit" class="btn btn-primary">Start New Chat</button>
-    </form>
+    <a href="{{ url_for('chat.new_chat', pdf_id=pdf.id) }}" class="btn btn-primary">Start New Chat</a>
   </div>
 </div>
 

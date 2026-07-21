@@ -25,6 +25,10 @@
             <span class="badge badge-success">Verified</span>
           {% else %}
             <span class="badge badge-warning">Not verified</span>
+            <form action="{{ url_for('auth.resend_verification') }}" method="POST" style="display:inline;">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-ghost btn-sm" style="margin-left:6px;">Resend verification email</button>
+            </form>
           {% endif %}
         </div>
       </div>

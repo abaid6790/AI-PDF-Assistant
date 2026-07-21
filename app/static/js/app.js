@@ -11,17 +11,20 @@ const StudyMind = (() => {
   }
 
   // ---------------- Theme ----------------
+  // The server renders the correct data-theme attribute on every page load
+  // (from the user's saved setting), so there's nothing to reconcile here -
+  // this only handles the explicit toggle click, applying it instantly to
+  // the DOM and persisting it in the background. No localStorage involved:
+  // a second client-side copy of the theme was previously fighting with the
+  // server-rendered value on every navigation, causing a visible flicker.
   function initTheme() {
-    const stored = localStorage.getItem("studymind-theme");
     const root = document.documentElement;
-    if (stored) root.setAttribute("data-theme", stored);
 
     document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const current = root.getAttribute("data-theme") || "dark";
         const next = current === "dark" ? "light" : "dark";
         root.setAttribute("data-theme", next);
-        localStorage.setItem("studymind-theme", next);
         fetch("/settings/theme", {
           method: "POST",
           headers: getCsrfHeaders(),
